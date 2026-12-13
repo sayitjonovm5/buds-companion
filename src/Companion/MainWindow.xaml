@@ -1,0 +1,254 @@
+<Window
+    x:Class="BudsCompanion.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid x:Name="Root">
+        <Grid.Resources>
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+            <Style x:Key="Secondary" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style x:Key="PageStack" TargetType="StackPanel">
+                <Setter Property="Spacing" Value="16" />
+            </Style>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="TitleBar" Padding="18,0,0,0" Background="Transparent">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="9">
+                <FontIcon Glyph="&#xE7F6;" FontSize="15" />
+                <TextBlock Text="Buds Companion" FontSize="12" />
+            </StackPanel>
+        </Grid>
+
+        <NavigationView x:Name="Navigation" Grid.Row="1" IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False" ExpandedModeThresholdWidth="690" CompactModeThresholdWidth="0"
+                        OpenPaneLength="176" SelectionChanged="Navigate"
+                        AlwaysShowHeader="False" PaneDisplayMode="Auto">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="OverviewItem" Content="Overview" Icon="Home" Tag="overview"/>
+                <NavigationViewItem Content="Sound" Icon="Audio" Tag="sound"/>
+                <NavigationViewItem Content="Touch controls" Icon="TouchPointer" Tag="touch"/>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Settings" Icon="Setting" Tag="settings"/>
+            </NavigationView.FooterMenuItems>
+
+            <ScrollViewer x:Name="PageScroll" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel MaxWidth="940" Padding="28,24,28,32" Spacing="14">
+                    <StackPanel x:Name="Overview" Style="{StaticResource PageStack}">
+                        <TextBlock Text="Overview" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                        <Border Style="{StaticResource Card}" Padding="22">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="58" Height="58" CornerRadius="12" VerticalAlignment="Center"
+                                        Background="{ThemeResource AccentFillColorDefaultBrush}">
+                                    <FontIcon Glyph="&#xE7F6;" FontSize="27" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="{Binding DeviceName}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Status}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.LiveSetting="Polite"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Compatibility}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Click="RefreshClicked" VerticalAlignment="Center" ToolTipService.ToolTip="Refresh battery and device settings">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <SymbolIcon Symbol="Refresh" />
+                                        <TextBlock Text="Refresh" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="Bluetooth device" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox MinWidth="170" MaxWidth="350" ItemsSource="{Binding Devices}" DisplayMemberPath="Label"
+                                      AutomationProperties.Name="Bluetooth device" IsEnabled="{Binding CanSelectDevice}"
+                                      SelectedItem="{Binding SelectedDevice, Mode=TwoWay}" />
+                        </StackPanel>
+                        <TextBlock Text="Battery" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,6,0,0"/>
+                        <Grid ColumnSpacing="12" Visibility="{Binding ComponentBatteryVisibility}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource Card}">
+                            <StackPanel Spacing="9">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE7F6;" FontSize="16" />
+                                    <TextBlock Text="Left earbud" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding LeftLevel}" FontSize="34" FontWeight="SemiBold" />
+                                <ProgressBar AutomationProperties.Name="Left earbud battery" Value="{Binding LeftPercent}" Visibility="{Binding LeftMeter}" />
+                                <TextBlock Text="{Binding LeftState}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Card}">
+                            <StackPanel Spacing="9">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE7F6;" FontSize="16" />
+                                    <TextBlock Text="Right earbud" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding RightLevel}" FontSize="34" FontWeight="SemiBold" />
+                                <ProgressBar AutomationProperties.Name="Right earbud battery" Value="{Binding RightPercent}" Visibility="{Binding RightMeter}" />
+                                <TextBlock Text="{Binding RightState}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel Spacing="9">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE7B8;" FontSize="16" />
+                                    <TextBlock Text="Charging case" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding CaseLevel}" FontSize="34" FontWeight="SemiBold" />
+                                <ProgressBar AutomationProperties.Name="Charging case battery" Value="{Binding CasePercent}" Visibility="{Binding CaseMeter}" />
+                                <TextBlock Text="{Binding CaseState}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        </Grid>
+                        <Border Style="{StaticResource Card}" Visibility="{Binding WindowsBatteryVisibility}">
+                            <StackPanel Spacing="9">
+                                <TextBlock Text="Headset battery" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock Text="{Binding WindowsLevel}" FontSize="34" FontWeight="SemiBold" />
+                                <ProgressBar Value="{Binding WindowsPercent}" AutomationProperties.Name="Headset battery" />
+                                <TextBlock Text="Reported by Windows" Style="{StaticResource Secondary}" />
+                            </StackPanel>
+                        </Border>
+                        <HyperlinkButton Click="BluetoothSettingsClicked" Padding="0,6" Content="Open Windows Bluetooth settings"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="Sound" Style="{StaticResource PageStack}" Visibility="Collapsed">
+                        <TextBlock Text="Sound" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5" VerticalAlignment="Center">
+                                    <TextBlock Text="Equalizer preset" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="{Binding EqualizerHint}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" MinWidth="155" VerticalAlignment="Center" AutomationProperties.Name="Equalizer preset"
+                                          PlaceholderText="Select a preset" ItemsSource="{Binding Presets}" DisplayMemberPath="Label"
+                                          SelectedItem="{Binding Equalizer, Mode=TwoWay}" IsEnabled="{Binding EqualizerAvailable}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5" VerticalAlignment="Center">
+                                    <TextBlock Text="Gaming mode" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="{Binding GamingHint}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="130"
+                                              AutomationProperties.Name="Gaming mode" IsOn="{Binding Gaming, Mode=TwoWay}" IsEnabled="{Binding GamingAvailable}"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="18">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5" VerticalAlignment="Center">
+                                    <TextBlock Text="Noise control" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                    <TextBlock Text="{Binding NoiseHint}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ComboBox Grid.Column="1" MinWidth="155" VerticalAlignment="Center" AutomationProperties.Name="Noise control"
+                                          PlaceholderText="Select a mode" ItemsSource="{Binding NoiseModes}" DisplayMemberPath="Label"
+                                          SelectedItem="{Binding Noise, Mode=TwoWay}" IsEnabled="{Binding NoiseAvailable}"/>
+                            </Grid>
+                        </Border>
+                        <Button Style="{StaticResource AccentButtonStyle}" Content="Apply sound settings"
+                                Click="ApplySound" IsEnabled="{Binding SoundAvailable}"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="Touch" Style="{StaticResource PageStack}" Visibility="Collapsed">
+                        <TextBlock Text="Touch controls" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                        <TextBlock Text="{Binding GestureHint}" Style="{StaticResource Secondary}" />
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="12">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="Gesture" Style="{StaticResource Secondary}" />
+                                    <TextBlock Grid.Column="1" Text="Left earbud" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Grid.Column="2" Text="Right earbud" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Gestures}" IsEnabled="{Binding GesturesAvailable}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnSpacing="12" Margin="0,0,0,9">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                                <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Actions}" DisplayMemberPath="Label"
+                                                          SelectedItem="{Binding Left, Mode=TwoWay}" IsEnabled="{Binding LeftAvailable}"
+                                                          AutomationProperties.Name="{Binding LeftLabel}" PlaceholderText="Select action"/>
+                                                <ComboBox Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Actions}" DisplayMemberPath="Label"
+                                                          SelectedItem="{Binding Right, Mode=TwoWay}" IsEnabled="{Binding RightAvailable}"
+                                                          AutomationProperties.Name="{Binding RightLabel}" PlaceholderText="Select action"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource AccentButtonStyle}" Content="Apply touch controls"
+                                Click="ApplyGestures" IsEnabled="{Binding GesturesAvailable}"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="Settings" Style="{StaticResource PageStack}" Visibility="Collapsed">
+                        <TextBlock Text="Settings" Style="{StaticResource TitleLargeTextBlockStyle}" />
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="App theme" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                    <TextBlock Text="Choose how this window looks." Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ComboBox x:Name="ThemePicker" Grid.Column="1" MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="App theme" SelectionChanged="ThemeChanged">
+                                    <x:String>System</x:String><x:String>Light</x:String><x:String>Dark</x:String>
+                                </ComboBox>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Low battery notifications" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                    <TextBlock Text="Notify me when an earbud or the case reaches 20% or less." Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ToggleSwitch x:Name="AlertsToggle" Grid.Column="1" MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Low battery notifications" Toggled="AlertsChanged"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Start with Windows" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                    <TextBlock Text="Start in the system tray when you sign in." Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <ToggleSwitch x:Name="StartupToggle" Grid.Column="1" MinWidth="130" VerticalAlignment="Center" AutomationProperties.Name="Start with Windows" Toggled="StartupChanged"/>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Closing the window keeps the app in the system tray. To stop it, choose Exit from the tray menu."
+                                   Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SettingsError" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+
+                    <InfoBar x:Name="FeedbackBar" IsOpen="{Binding FeedbackVisible}" IsClosable="False" Message="{Binding Feedback}" />
+                </StackPanel>
+            </ScrollViewer>
+        </NavigationView>
+    </Grid>
+</Window>
+
+
+

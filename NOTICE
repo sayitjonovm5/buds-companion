@@ -1,0 +1,30 @@
+Redmi Buds Settings
+Copyright (c) 2026 iefedev
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 only (AGPL-3.0-only). The full license text is
+in the LICENSE file.
+
+Parts of the protocol code (framing and authentication) are ported from
+Gadgetbridge (https://codeberg.org/Freeyourgadget/Gadgetbridge), which is
+licensed under the GNU Affero General Public License version 3.
+The ported Gadgetbridge code is Copyright (C) 2024 Jonathan Gobbo.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for details.
+
+Redmi Buds Companion adapts the protocol and Bluetooth transport from the
+Redmi Buds Settings revision 95d8ead37af64ae3b43703f8c5f63bafebf2b9dc.
+The WinUI interface, application lifecycle, and validation tools are part
+of the corresponding AGPL-3.0-only source in this directory.
+
+Redistributable .NET and Microsoft Windows App SDK runtime license terms and
+third-party notices are included in the licenses directory.
+
+The multi-model preview uses factual device identifiers and control options
+cross-referenced with MiBudsClient (GPL v3), TWS-Pods-PC (GPL v3), Xiaomi
+public product documents, and XiaomayEarbudsWin (MIT). See COMPATIBILITY.md
+for the exact sources. No third-party firmware, product images or binaries
+from those reference projects are included.
