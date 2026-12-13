@@ -6,7 +6,12 @@
     <Grid>
         <FontIcon x:Name="Placeholder" Glyph="&#xE7F6;" FontSize="28"
                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-        <Image x:Name="Photo" Opacity="0" Stretch="Uniform" ImageOpened="PhotoOpened"
-               ImageFailed="PhotoFailed"/>
+        <Viewbox Stretch="Uniform">
+            <Canvas x:Name="Viewport" Width="320" Height="220">
+                <Canvas.Clip><RectangleGeometry x:Name="CropClip" Rect="0,0,320,220"/></Canvas.Clip>
+                <Image x:Name="Photo" Opacity="0" Stretch="Fill" ImageOpened="PhotoOpened"
+                       ImageFailed="PhotoFailed"/>
+            </Canvas>
+        </Viewbox>
     </Grid>
 </UserControl>

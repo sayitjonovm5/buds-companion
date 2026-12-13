@@ -3,54 +3,76 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:BudsCompanion">
-    <StackPanel Spacing="14">
-        <TextBlock Text="Devices" Style="{StaticResource TitleLargeTextBlockStyle}" />
-        <TextBlock Text="Check compatibility and find pairing instructions for your earbuds."
-                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <TextBox PlaceholderText="Search by name or model number" TextChanged="SearchChanged"
-                 HorizontalAlignment="Stretch" AutomationProperties.Name="Search by name or model number"/>
-        <TextBlock Text="No models match your search." Visibility="{Binding NoMatches}"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
-        <ItemsControl ItemsSource="{Binding Models}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                              Margin="0,0,0,8" AutomationProperties.Name="{Binding Name}">
-                        <Expander.Header>
-                            <Grid ColumnSpacing="16" MinHeight="86">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Background="{ThemeResource ProductSurfaceBrush}"
-                                        CornerRadius="12" Width="124" Height="80">
-                                    <local:ProductPhoto ModelName="{Binding Name}" Margin="6"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding Compatibility}" Style="{StaticResource CaptionTextBlockStyle}"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding Features}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                </StackPanel>
+    <Grid>
+        <StackPanel x:Name="Gallery" Spacing="16">
+            <TextBlock Text="Devices" Style="{StaticResource TitleLargeTextBlockStyle}"/>
+            <TextBox x:Name="SearchBox" PlaceholderText="Search by name or model number" TextChanged="SearchChanged"
+                     HorizontalAlignment="Stretch" AutomationProperties.Name="Search by name or model number"/>
+            <TextBlock Text="No models match your search." Visibility="{Binding NoMatches}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite"/>
+            <ItemsRepeater ItemsSource="{Binding Models}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="200" MinItemHeight="210" MinColumnSpacing="12"
+                                       MinRowSpacing="12" ItemsStretch="Fill"/>
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate>
+                        <Button Click="ShowDetails" AutomationProperties.Name="{Binding Name}"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                CornerRadius="13" Padding="12,12,12,10"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <Grid RowSpacing="4">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <local:ProductPhoto ModelName="{Binding Name}" Height="130" Margin="8,0,8,5"/>
+                                <TextBlock Grid.Row="1" Text="{Binding Name}" Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           TextAlignment="Center" TextWrapping="Wrap" MaxLines="2"/>
+                                <TextBlock Grid.Row="2" Text="{Binding Compatibility}" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" Margin="0,0,0,1"/>
                             </Grid>
-                        </Expander.Header>
-                        <StackPanel Spacing="8" Padding="0,4,0,0">
-                            <TextBlock Text="Pair with Windows" Style="{StaticResource BodyStrongTextBlockStyle}"/>
-                            <TextBlock Text="{Binding Pairing}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding WindowsPairing}" TextWrapping="Wrap"/>
-                            <TextBlock Text="Battery readings and controls depend on what your firmware reports."
-                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Content="Bluetooth settings" Click="OpenBluetooth"/>
-                                <HyperlinkButton Content="Xiaomi support" NavigateUri="{Binding Guide}"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Expander>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Text="Product images from Xiaomi." Style="{StaticResource CaptionTextBlockStyle}"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-    </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <TextBlock Text="Product images from Xiaomi." Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </StackPanel>
+        <StackPanel x:Name="ModelDetails" Spacing="16" Visibility="Collapsed">
+            <Button x:Name="DetailsBack" Click="ShowGallery">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE72B;" FontSize="13"/>
+                    <TextBlock Text="All devices"/>
+                </StackPanel>
+            </Button>
+            <TextBlock Text="{Binding Name}" Style="{StaticResource TitleLargeTextBlockStyle}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Compatibility}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       TextWrapping="Wrap"/>
+            <Border CornerRadius="14" Padding="16" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+                <local:ProductPhoto ModelName="{Binding Name}" Height="172"/>
+            </Border>
+            <StackPanel Spacing="5">
+                <TextBlock Text="App features" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="{Binding Features}" TextWrapping="Wrap"/>
+                <TextBlock Text="Battery readings and controls depend on what your firmware reports."
+                           Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Text="Pair with Windows" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="{Binding Pairing}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding WindowsPairing}" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="Bluetooth settings" Click="OpenBluetooth"/>
+                    <HyperlinkButton Content="Xiaomi support" NavigateUri="{Binding Guide}"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
 </UserControl>

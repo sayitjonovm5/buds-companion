@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Foundation;
 
 namespace BudsCompanion;
 
@@ -32,22 +33,37 @@ public sealed partial class ProductPhoto : UserControl
         if (GetLoaded(ModelName) is { } cached)
         {
             Photo.Source = cached;
-            Photo.Opacity = 1;
-            Placeholder.Visibility = Visibility.Collapsed;
+            ShowPhoto(cached);
             return;
         }
 
         Photo.Opacity = 0;
         Placeholder.Visibility = Visibility.Visible;
-        Photo.Source = DeviceProductImages.Urls.TryGetValue(ModelName, out var url)
-            ? new BitmapImage { DecodePixelWidth = 380, UriSource = new Uri(url) }
+        Photo.Source = DeviceProductImages.Images.TryGetValue(ModelName, out var image)
+            ? new BitmapImage { DecodePixelWidth = 520, UriSource = new Uri(image.Url) }
             : null;
     }
 
     private void PhotoOpened(object sender, RoutedEventArgs args)
     {
-        if (pendingModel is not null && Photo.Source is BitmapImage bitmap)
-            LoadedPhotos[pendingModel] = bitmap;
+        if (pendingModel is null || Photo.Source is not BitmapImage { PixelWidth: > 0, PixelHeight: > 0 } bitmap) return;
+        LoadedPhotos[pendingModel] = bitmap;
+        ShowPhoto(bitmap);
+    }
+
+    private void ShowPhoto(BitmapImage bitmap)
+    {
+        if (bitmap.PixelWidth <= 0 || bitmap.PixelHeight <= 0 ||
+            !DeviceProductImages.Images.TryGetValue(ModelName, out var image)) return;
+
+        var bounds = image.Bounds;
+        Photo.Width = bitmap.PixelWidth;
+        Photo.Height = bitmap.PixelHeight;
+        Viewport.Width = bounds.Width * Photo.Width;
+        Viewport.Height = bounds.Height * Photo.Height;
+        CropClip.Rect = new Rect(0, 0, Viewport.Width, Viewport.Height);
+        Canvas.SetLeft(Photo, -bounds.X * Photo.Width);
+        Canvas.SetTop(Photo, -bounds.Y * Photo.Height);
         Placeholder.Visibility = Visibility.Collapsed;
         Photo.Opacity = 1;
     }

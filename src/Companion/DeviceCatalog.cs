@@ -97,10 +97,10 @@ internal sealed class DeviceCatalogViewModel : Observable
     internal void Search(string query)
     {
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        Models = DeviceCatalog.All.Where(device => words.All(word =>
-            device.Name.Contains(word, StringComparison.OrdinalIgnoreCase) ||
-            device.Profile.ModelNumber.Contains(word, StringComparison.OrdinalIgnoreCase) ||
-            device.Profile.Aliases?.Any(alias => alias.Contains(word, StringComparison.OrdinalIgnoreCase)) == true)).ToArray();
+        bool Matches(string value) =>
+            words.All(word => value.Contains(word, StringComparison.OrdinalIgnoreCase));
+        Models = DeviceCatalog.All.Where(device => Matches(device.Name) ||
+            Matches(device.Profile.ModelNumber) || device.Profile.Aliases?.Any(Matches) == true).ToArray();
         Changed(nameof(Models));
         Changed(nameof(NoMatches));
     }
