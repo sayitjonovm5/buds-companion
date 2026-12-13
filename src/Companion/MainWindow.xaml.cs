@@ -17,6 +17,8 @@ public sealed partial class MainWindow : Window
     private readonly Forms.ContextMenuStrip trayMenu;
     private readonly Icon? customIcon;
     private Preferences preferences;
+    private readonly ReconnectHistory reconnectHistory;
+    private ReconnectPopup? reconnectPopup;
     private bool settingsReady;
     private bool exiting;
     private bool updatingStartup = true;
@@ -37,6 +39,8 @@ public sealed partial class MainWindow : Window
         Navigation.SelectedItem = OverviewItem;
 
         preferences = DesktopSettings.Load();
+        reconnectHistory = new ReconnectHistory(preferences.ReconnectHistory);
+        viewModel.EarbudsConnected += ShowReturningEarbuds;
         ThemePicker.SelectedIndex = preferences.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
         SetTheme(preferences.Theme);
         UpdateCaptionButtons();
@@ -75,6 +79,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             viewModel.Dispose();
+            reconnectPopup?.Close();
             tray.Dispose();
             trayMenu.Dispose();
             customIcon?.Dispose();
@@ -98,6 +103,30 @@ public sealed partial class MainWindow : Window
     {
         AppWindow.Show();
         Activate();
+    }
+
+    private void ShowReturningEarbuds(EarbudConnection device)
+    {
+        if (!reconnectHistory.IsReturning(device.Address))
+        {
+            Save(preferences with { ReconnectHistory = reconnectHistory.Snapshot() });
+            return;
+        }
+
+        try
+        {
+            if (reconnectPopup is null)
+            {
+                reconnectPopup = new ReconnectPopup(ShowWindow);
+                reconnectPopup.Closed += (_, _) => reconnectPopup = null;
+            }
+            double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+            reconnectPopup.ShowConnection(device, AppWindow.Id, Root.RequestedTheme, scale);
+        }
+        catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            System.Diagnostics.Debug.WriteLine(error);
+        }
     }
 
     private void ExitFromTray()
@@ -211,4 +240,3 @@ public sealed partial class MainWindow : Window
         }
     }
 }
-

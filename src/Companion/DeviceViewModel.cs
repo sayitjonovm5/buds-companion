@@ -47,6 +47,9 @@ public sealed class GestureRow(GestureProfile gesture) : Observable
     }
 }
 
+internal sealed record EarbudConnection(ulong Address, string Name, Battery? Left = null,
+    Battery? Right = null, Battery? Case = null, int? HeadsetLevel = null);
+
 public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, IDisposable
 {
     private const byte EqualizerId = 0x07, GamingId = 0x2F, GestureId = 0x02, NoiseId = 0x0B;
@@ -67,6 +70,8 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
     private int? windowsLevel;
     private bool busy;
     private ulong? lastDevice;
+    private readonly HashSet<ulong> windowsBatteryConnections = new();
+    internal event Action<EarbudConnection>? EarbudsConnected;
 
     public event Action<string, string>? LowBattery;
     public bool AlertsEnabled { get; set; } = true;
@@ -210,6 +215,7 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
     {
         var devices = Bluetooth.PairedDevices().Where(device => EarbudProfiles.IsCandidate(device.Name))
             .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(device => device.Raw).ToArray();
+        windowsBatteryConnections.RemoveWhere(address => !devices.Any(device => device.Raw == address && device.Connected));
         var duplicateNames = devices.GroupBy(device => device.Name, StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         DeviceOption[] options = [Automatic, .. devices.Select(device => new DeviceOption(device.Raw,
@@ -266,6 +272,8 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
         try
         {
             ShowBattery(info);
+            windowsBatteryConnections.Add(device.Raw);
+            EarbudsConnected?.Invoke(new(device.Raw, DeviceName, info.Left, info.Right, info.Case));
             Changed();
             await ReadSettingsAsync(link);
             while (link.IsOpen && !cancellationToken.IsCancellationRequested)
@@ -312,6 +320,8 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
                 int? value = device is not null ? WindowsBattery.Read(device) : null;
                 if (value is null) break;
                 windowsLevel = value;
+                if (windowsBatteryConnections.Add(initial.Raw))
+                    EarbudsConnected?.Invoke(new(initial.Raw, DeviceName, HeadsetLevel: value));
                 Status = "Connected to Windows";
                 Detail = "Windows battery reading";
                 Compatibility = "Earbud controls are unavailable";
@@ -519,7 +529,3 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
         client?.Dispose();
     }
 }
-
-
-
-

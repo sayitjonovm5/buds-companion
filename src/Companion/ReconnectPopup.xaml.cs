@@ -1,0 +1,145 @@
+using System;
+using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Animation;
+using RedmiBudsSettings.Protocol;
+using Windows.Graphics;
+using Windows.UI.ViewManagement;
+
+namespace BudsCompanion;
+
+public sealed partial class ReconnectPopup : Window
+{
+    private readonly Action openApp;
+    private readonly DispatcherQueueTimer autoHide;
+    private Storyboard? entrance;
+
+    internal ReconnectPopup(Action openApp)
+    {
+        InitializeComponent();
+        Title = "Buds Companion connection";
+        this.openApp = openApp;
+
+        var presenter = OverlappedPresenter.Create();
+        presenter.SetBorderAndTitleBar(false, false);
+        presenter.IsResizable = false;
+        presenter.IsMaximizable = false;
+        presenter.IsMinimizable = false;
+        presenter.IsAlwaysOnTop = true;
+        AppWindow.SetPresenter(presenter);
+        AppWindow.IsShownInSwitchers = false;
+
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        const int extendedStyle = -20;
+        const int noActivate = 0x08000000;
+        SetWindowLongPtr(hwnd, extendedStyle, GetWindowLongPtr(hwnd, extendedStyle) | noActivate);
+
+        autoHide = DispatcherQueue.CreateTimer();
+        autoHide.Interval = TimeSpan.FromSeconds(6);
+        autoHide.IsRepeating = false;
+        autoHide.Tick += (_, _) => HideCard();
+        Closed += (_, _) => autoHide.Stop();
+    }
+
+    internal void ShowConnection(EarbudConnection connection, Microsoft.UI.WindowId owner, ElementTheme theme, double scale)
+    {
+        Root.RequestedTheme = theme;
+        DeviceTitle.Text = connection.Name;
+        BatteryTiles.ColumnDefinitions.Clear();
+        BatteryTiles.Children.Clear();
+
+        if (connection.HeadsetLevel is int level)
+            AddBattery("Headset battery", new Battery(level, false));
+        else
+        {
+            AddBattery("Left", connection.Left);
+            AddBattery("Right", connection.Right);
+            AddBattery("Case", connection.Case);
+        }
+
+        var workArea = DisplayArea.GetFromWindowId(owner, DisplayAreaFallback.Primary).WorkArea;
+        int width = (int)Math.Round(352 * scale);
+        int height = (int)Math.Round(216 * scale);
+        int inset = (int)Math.Round(16 * scale);
+        AppWindow.MoveAndResize(new RectInt32(
+            workArea.X + workArea.Width - width - inset,
+            workArea.Y + workArea.Height - height - inset, width, height));
+
+        entrance?.Stop();
+        bool animate = new UISettings().AnimationsEnabled;
+        Card.Opacity = animate ? 0 : 1;
+        Slide.Y = animate ? 14 : 0;
+        AppWindow.Show(false);
+        if (animate)
+        {
+            entrance = new Storyboard();
+            AddAnimation(Card, "Opacity", 0, 1);
+            AddAnimation(Slide, "Y", 14, 0);
+            entrance.Begin();
+        }
+
+        autoHide.Stop();
+        autoHide.Start();
+    }
+
+    private void AddAnimation(DependencyObject element, string property, double from, double to)
+    {
+        var animation = new DoubleAnimation
+        {
+            From = from,
+            To = to,
+            Duration = new Duration(TimeSpan.FromMilliseconds(260)),
+            EnableDependentAnimation = true,
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(animation, element);
+        Storyboard.SetTargetProperty(animation, property);
+        entrance!.Children.Add(animation);
+    }
+
+    private void AddBattery(string label, Battery? reading)
+    {
+        int column = BatteryTiles.ColumnDefinitions.Count;
+        BatteryTiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var content = new StackPanel { Spacing = 3 };
+        content.Children.Add(new TextBlock { Text = label, FontSize = 12 });
+        content.Children.Add(new TextBlock
+        {
+            Text = reading is null ? "—" : reading.Charging ? $"{reading.Level}% ⚡" : $"{reading.Level}%",
+            FontSize = 20
+        });
+        var tile = new Border
+        {
+            Style = (Style)Root.Resources["BatteryTileStyle"],
+            Child = content
+        };
+        var description = reading is null ? $"{label} battery unavailable" :
+            $"{label} battery {reading.Level} percent{(reading.Charging ? ", charging" : "")}";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tile, description);
+        Grid.SetColumn(tile, column);
+        BatteryTiles.Children.Add(tile);
+    }
+
+    private void HideCard()
+    {
+        autoHide.Stop();
+        AppWindow.Hide();
+    }
+
+    private void Dismiss(object sender, RoutedEventArgs args) => HideCard();
+
+    private void OpenApp(object sender, RoutedEventArgs args)
+    {
+        HideCard();
+        openApp();
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    private static extern nint GetWindowLongPtr(nint hwnd, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    private static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
+}

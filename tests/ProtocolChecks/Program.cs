@@ -1,3 +1,4 @@
+using BudsCompanion;
 using RedmiBudsSettings.Protocol;
 
 Check("request encoding", () =>
@@ -124,7 +125,24 @@ foreach (byte[] invalid in new byte[][] { [.. accepted], [1, .. new byte[16]], [
     catch (BudsException) { }
 }
 Console.WriteLine("Passed: raw authentication rejects invalid answers and out-of-order messages");
-Console.WriteLine("15 protocol checks passed.");
+Check("connection history recognizes a previously seen pair after restart", () =>
+{
+    var history = new ReconnectHistory(null);
+    Require(!history.IsReturning(0x100000000001));
+    Require(history.IsReturning(0x100000000001));
+    var restored = new ReconnectHistory(history.Snapshot());
+    Require(restored.IsReturning(0x100000000001));
+    Require(!restored.IsReturning(0x100000000002));
+});
+Check("connection history uses an installation-specific key and recovers from invalid data", () =>
+{
+    var first = new ReconnectHistory(null);
+    var second = new ReconnectHistory(new RememberedEarbuds(new string('x', 64), []));
+    Require(!first.IsReturning(0x100000000001));
+    Require(!second.IsReturning(0x100000000001));
+    Require(first.Snapshot().Devices.Single() != second.Snapshot().Devices.Single());
+});
+Console.WriteLine("17 checks passed.");
 
 static void Check(string name, Action test)
 {

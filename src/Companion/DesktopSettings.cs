@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace BudsCompanion;
 
-internal sealed record Preferences(string Theme = "System", bool BatteryAlerts = true);
+internal sealed record Preferences(string Theme = "System", bool BatteryAlerts = true, RememberedEarbuds? ReconnectHistory = null);
 
 internal static class DesktopSettings
 {

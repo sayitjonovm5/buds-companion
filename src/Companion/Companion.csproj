@@ -6,7 +6,7 @@
     <RootNamespace>BudsCompanion</RootNamespace>
     <AssemblyName>RedmiBudsCompanion</AssemblyName>
     <Product>Buds Companion</Product>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType Condition="'$(BuildMsix)' != 'true'">None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>

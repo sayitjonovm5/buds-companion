@@ -12,7 +12,7 @@ The app uses this information to show device status, reconnect, and deliver loca
 
 ## Storage and sharing
 
-Device information is used on your PC during operation. The app keeps no saved history of Bluetooth addresses, battery readings, or device settings. It saves preferences such as theme and battery alerts in your Windows user profile. If you enable startup at sign-in, Windows stores that preference. Settings applied to the earbuds may remain on the earbuds.
+Device information is used on your PC during operation. The app stores an installation-specific derived device identifier locally to recognize returning earbuds and show the connection card. It keeps no saved history of raw Bluetooth addresses, battery readings, or device settings. It saves preferences such as theme and battery alerts in your Windows user profile. If you enable startup at sign-in, Windows stores that preference. Settings applied to the earbuds may remain on the earbuds.
 
 Buds Companion has no account system, advertising, or built-in analytics. The app does not upload device information or preferences to the developer or a third-party server, and the project does not sell that information.
 
