@@ -34,16 +34,18 @@
     <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
     <AppxBundle>Never</AppxBundle>
-    <UapAppxPackageBuildMode>SideloadOnly</UapAppxPackageBuildMode>
+    <UapAppxPackageBuildMode Condition="'$(StorePackage)' == 'true'">StoreUpload</UapAppxPackageBuildMode>
+    <UapAppxPackageBuildMode Condition="'$(StorePackage)' != 'true'">SideloadOnly</UapAppxPackageBuildMode>
     <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
     <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
     <DefineConstants>$(DefineConstants);BUDS_MSIX</DefineConstants>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(BuildMsix)' == 'true' and '$(MsixHardwareCheck)' == 'true'">
+  <PropertyGroup Condition="'$(BuildMsix)' == 'true' and '$(StorePackage)' != 'true' and '$(MsixHardwareCheck)' == 'true'">
     <DefineConstants>$(DefineConstants);BUDS_MSIX_HARDWARE_CHECK</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(BuildMsix)' == 'true'">
-    <AppxManifest Include="Package.appxmanifest" />
+    <AppxManifest Include="Package.appxmanifest" Condition="'$(StorePackage)' != 'true'" />
+    <AppxManifest Include="Package.Store.appxmanifest" Condition="'$(StorePackage)' == 'true'" />
     <Content Include="PackageAssets/*.png" />
     <Content Include="../../LICENSE;../../NOTICE" Link="%(Filename)%(Extension)" />
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" />
@@ -55,10 +57,3 @@
     <ProjectReference Include="../Protocol/Protocol.csproj" />
   </ItemGroup>
 </Project>
-
-
-
-
-
-
-
