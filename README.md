@@ -35,6 +35,30 @@ dotnet run --project tools/Probe -c Release -- "Redmi Buds 6 Play"
 dotnet run --project tools/Probe -c Release -- "Redmi Buds 6 Play" --verify-writes
 ```
 
+## Local MSIX testing
+
+Build the x64 package using the development identity in `src/Companion/Package.appxmanifest`.
+
+```powershell
+dotnet build src/Companion/Companion.csproj -c Release -p:BuildMsix=true -p:DebugType=none
+```
+
+The build produces an unsigned MSIX. Sign it with a development code-signing
+certificate whose subject matches the manifest publisher. On the test computer,
+trust the public leaf certificate in Local Machine → Trusted People, install
+the package with `Add-AppxPackage`, and launch Buds Companion from Start.
+
+The package declares an opt-in Windows startup task and stores preferences in
+its package data folder. The portable configuration continues to use its
+existing startup registration and preference location. For a Store submission,
+replace the development package identity with the Partner Center identity.
+
+For a local Redmi Buds 6 Play hardware check, build with
+`-p:MsixHardwareCheck=true`. Place an empty file named `run-hardware-check`
+in the installed package's LocalState folder before launch. The app consumes
+the file, reads the real device, temporarily changes the EQ preset, restores
+the previous preset, and writes `hardware-check.json` in that folder. The
+standard MSIX build leaves this test option disabled.
 ## Source and licenses
 
 The app source is AGPL-3.0-only. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [redistributable licenses](licenses). The corresponding source, tests and build commands are included here.
@@ -43,6 +67,8 @@ The app source is AGPL-3.0-only. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [
 - Model records and wire behavior were cross-checked against the public catalogs and documentation from [MiBudsClient](https://github.com/CesurPolat/MiBudsClient/tree/5594aa35a2e6c293e1f99683db3a66014e24ab9e), [TWS-Pods-PC](https://github.com/Zhaoyi-ya/TWS-Pods-PC/tree/3350f424c1ab69c4bc6cff92dd7b603fb0025db2), and [XiaomayEarbudsWin](https://github.com/Apechi/XiaomayEarbudsWin/tree/d290b4f857b15040a3af3d42f227147454078f71). The app implements its own C# additions, based on protocol behavior and factual model data.
 
 Buds Companion is unofficial. Xiaomi, Redmi and Mi are trademarks of their respective owners.
+
+
 
 
 

@@ -8,11 +8,11 @@
     <Product>Buds Companion</Product>
     <Version>0.2.0</Version>
     <UseWinUI>true</UseWinUI>
-    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsPackageType Condition="'$(BuildMsix)' != 'true'">None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
     <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
-    <WindowsAppSdkUndockedRegFreeWinRTInitialize>true</WindowsAppSdkUndockedRegFreeWinRTInitialize>
+    <WindowsAppSdkUndockedRegFreeWinRTInitialize Condition="'$(BuildMsix)' != 'true'">true</WindowsAppSdkUndockedRegFreeWinRTInitialize>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PlatformTarget>x64</PlatformTarget>
@@ -29,6 +29,25 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(BuildMsix)' == 'true'">
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <UapAppxPackageBuildMode>SideloadOnly</UapAppxPackageBuildMode>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+    <DefineConstants>$(DefineConstants);BUDS_MSIX</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BuildMsix)' == 'true' and '$(MsixHardwareCheck)' == 'true'">
+    <DefineConstants>$(DefineConstants);BUDS_MSIX_HARDWARE_CHECK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BuildMsix)' == 'true'">
+    <AppxManifest Include="Package.appxmanifest" />
+    <Content Include="PackageAssets/*.png" />
+    <Content Include="../../LICENSE;../../NOTICE" Link="%(Filename)%(Extension)" />
+    <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="AppIcon.ico" LogicalName="BudsCompanion.AppIcon" />
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
@@ -36,6 +55,8 @@
     <ProjectReference Include="../Protocol/Protocol.csproj" />
   </ItemGroup>
 </Project>
+
+
 
 
 

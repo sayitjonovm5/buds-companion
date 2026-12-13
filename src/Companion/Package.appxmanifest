@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="BudsCompanion.Development" Publisher="CN=Buds Companion Development" Version="1.0.1.0" />
+  <Properties>
+    <DisplayName>Buds Companion</DisplayName>
+    <PublisherDisplayName>Buds Companion Development</PublisherDisplayName>
+    <Logo>PackageAssets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+  <Applications>
+    <Application Id="App" Executable="RedmiBudsCompanion.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Buds Companion"
+        Description="A Windows companion for compatible Xiaomi and Redmi earbuds."
+        BackgroundColor="transparent"
+        Square44x44Logo="PackageAssets\Square44x44Logo.png"
+        Square150x150Logo="PackageAssets\Square150x150Logo.png" />
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask"
+          Executable="RedmiBudsCompanion.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="BudsCompanionLogon" Enabled="false" DisplayName="Buds Companion" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
+

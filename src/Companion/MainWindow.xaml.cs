@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Threading.Tasks;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -18,6 +19,7 @@ public sealed partial class MainWindow : Window
     private Preferences preferences;
     private bool settingsReady;
     private bool exiting;
+    private bool updatingStartup = true;
 
     public MainWindow()
     {
@@ -39,8 +41,7 @@ public sealed partial class MainWindow : Window
         SetTheme(preferences.Theme);
         UpdateCaptionButtons();
         AlertsToggle.IsOn = viewModel.AlertsEnabled = preferences.BatteryAlerts;
-        try { StartupToggle.IsOn = DesktopSettings.StartsWithWindows(); }
-        catch (Exception error) { SettingsError.Text = error.Message; }
+        StartupToggle.IsEnabled = false;
         settingsReady = true;
 
         trayMenu = new Forms.ContextMenuStrip();
@@ -87,6 +88,10 @@ public sealed partial class MainWindow : Window
     {
         if (!background) ShowWindow();
         _ = viewModel.RunAsync();
+        _ = InitializeStartupAsync();
+#if BUDS_MSIX_HARDWARE_CHECK
+        _ = MsixHardwareCheck.RunIfRequestedAsync(viewModel);
+#endif
     }
 
     public void ShowWindow()
@@ -166,22 +171,44 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void StartupChanged(object sender, RoutedEventArgs args)
+    private async Task InitializeStartupAsync()
     {
-        if (!settingsReady) return;
         try
         {
-            DesktopSettings.SetStartup(StartupToggle.IsOn);
+            StartupToggle.IsOn = await DesktopSettings.StartsWithWindowsAsync();
+            StartupToggle.IsEnabled = true;
+        }
+        catch (Exception error)
+        {
+            SettingsError.Text = $"Could not read startup settings. {error.Message}";
+        }
+        finally
+        {
+            updatingStartup = false;
+        }
+    }
+
+    private async void StartupChanged(object sender, RoutedEventArgs args)
+    {
+        if (updatingStartup || !settingsReady) return;
+        updatingStartup = true;
+        bool enabled = StartupToggle.IsOn;
+        StartupToggle.IsEnabled = false;
+        try
+        {
+            await DesktopSettings.SetStartupAsync(enabled);
             SettingsError.Text = "";
         }
         catch (Exception error)
         {
             SettingsError.Text = $"Could not change startup. {error.Message}";
-            settingsReady = false;
-            StartupToggle.IsOn = !StartupToggle.IsOn;
-            settingsReady = true;
+            StartupToggle.IsOn = !enabled;
+        }
+        finally
+        {
+            StartupToggle.IsEnabled = true;
+            updatingStartup = false;
         }
     }
 }
-
 
