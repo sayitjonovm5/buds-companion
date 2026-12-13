@@ -16,6 +16,8 @@ public sealed partial class ReconnectPopup : Window
     private readonly Action openApp;
     private readonly DispatcherQueueTimer autoHide;
     private Storyboard? entrance;
+    private ulong? visibleAddress;
+    private bool hasComponentBattery;
 
     internal ReconnectPopup(Action openApp)
     {
@@ -36,6 +38,8 @@ public sealed partial class ReconnectPopup : Window
         const int extendedStyle = -20;
         const int noActivate = 0x08000000;
         SetWindowLongPtr(hwnd, extendedStyle, GetWindowLongPtr(hwnd, extendedStyle) | noActivate);
+        int rounded = 2;
+        DwmSetWindowAttribute(hwnd, 33, ref rounded, sizeof(int));
 
         autoHide = DispatcherQueue.CreateTimer();
         autoHide.Interval = TimeSpan.FromSeconds(6);
@@ -44,45 +48,65 @@ public sealed partial class ReconnectPopup : Window
         Closed += (_, _) => autoHide.Stop();
     }
 
-    internal void ShowConnection(EarbudConnection connection, Microsoft.UI.WindowId owner, ElementTheme theme, double scale)
+    internal void ShowConnection(EarbudConnection connection, ElementTheme theme)
     {
         Root.RequestedTheme = theme;
         DeviceTitle.Text = connection.Name;
+        Artwork.ModelName = connection.Name;
+        visibleAddress = connection.Address;
+        hasComponentBattery = false;
+        BatteryStatus.Visibility = Visibility.Visible;
         BatteryTiles.ColumnDefinitions.Clear();
         BatteryTiles.Children.Clear();
 
-        if (connection.HeadsetLevel is int level)
-            AddBattery("Headset battery", new Battery(level, false));
-        else
-        {
-            AddBattery("Left", connection.Left);
-            AddBattery("Right", connection.Right);
-            AddBattery("Case", connection.Case);
-        }
-
-        var workArea = DisplayArea.GetFromWindowId(owner, DisplayAreaFallback.Primary).WorkArea;
-        int width = (int)Math.Round(352 * scale);
-        int height = (int)Math.Round(216 * scale);
-        int inset = (int)Math.Round(16 * scale);
+        nint foreground = GetForegroundWindow();
+        var monitor = foreground == 0 ? DisplayArea.Primary :
+            DisplayArea.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(foreground),
+                DisplayAreaFallback.Primary);
+        var workArea = monitor.WorkArea;
+        double scale = Math.Max(96u, GetDpiForWindow(foreground)) / 96.0;
+        int width = Math.Min(workArea.Width, (int)Math.Round(396 * scale));
+        int height = Math.Min(workArea.Height, (int)Math.Round(372 * scale));
         AppWindow.MoveAndResize(new RectInt32(
-            workArea.X + workArea.Width - width - inset,
-            workArea.Y + workArea.Height - height - inset, width, height));
+            workArea.X + (workArea.Width - width) / 2,
+            workArea.Y + (workArea.Height - height) / 2, width, height));
 
         entrance?.Stop();
         bool animate = new UISettings().AnimationsEnabled;
         Card.Opacity = animate ? 0 : 1;
-        Slide.Y = animate ? 14 : 0;
+        Slide.Y = animate ? 12 : 0;
         AppWindow.Show(false);
+        Artwork.OpenCase(animate);
         if (animate)
         {
             entrance = new Storyboard();
             AddAnimation(Card, "Opacity", 0, 1);
-            AddAnimation(Slide, "Y", 14, 0);
+            AddAnimation(Slide, "Y", 12, 0);
             entrance.Begin();
         }
 
         autoHide.Stop();
         autoHide.Start();
+    }
+
+    internal void UpdateBattery(EarbudConnection reading)
+    {
+        if (visibleAddress != reading.Address) return;
+        bool details = reading.Left is not null || reading.Right is not null || reading.Case is not null;
+        if (!details && (hasComponentBattery || reading.HeadsetLevel is null)) return;
+
+        BatteryStatus.Visibility = Visibility.Collapsed;
+        BatteryTiles.ColumnDefinitions.Clear();
+        BatteryTiles.Children.Clear();
+        hasComponentBattery = details;
+        if (reading.HeadsetLevel is int level)
+            AddBattery("Headset", new Battery(level, false));
+        else
+        {
+            AddBattery("Left", reading.Left);
+            AddBattery("Right", reading.Right);
+            AddBattery("Case", reading.Case);
+        }
     }
 
     private void AddAnimation(DependencyObject element, string property, double from, double to)
@@ -104,28 +128,25 @@ public sealed partial class ReconnectPopup : Window
     {
         int column = BatteryTiles.ColumnDefinitions.Count;
         BatteryTiles.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var content = new StackPanel { Spacing = 3 };
-        content.Children.Add(new TextBlock { Text = label, FontSize = 12 });
+        var content = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
         content.Children.Add(new TextBlock
         {
             Text = reading is null ? "—" : reading.Charging ? $"{reading.Level}% ⚡" : $"{reading.Level}%",
-            FontSize = 20
+            FontSize = 22,
+            TextAlignment = TextAlignment.Center
         });
-        var tile = new Border
-        {
-            Style = (Style)Root.Resources["BatteryTileStyle"],
-            Child = content
-        };
+        content.Children.Add(new TextBlock { Text = label, FontSize = 12, TextAlignment = TextAlignment.Center });
         var description = reading is null ? $"{label} battery unavailable" :
             $"{label} battery {reading.Level} percent{(reading.Charging ? ", charging" : "")}";
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tile, description);
-        Grid.SetColumn(tile, column);
-        BatteryTiles.Children.Add(tile);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(content, description);
+        Grid.SetColumn(content, column);
+        BatteryTiles.Children.Add(content);
     }
 
     private void HideCard()
     {
         autoHide.Stop();
+        visibleAddress = null;
         AppWindow.Hide();
     }
 
@@ -142,4 +163,13 @@ public sealed partial class ReconnectPopup : Window
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint hwnd);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
 }

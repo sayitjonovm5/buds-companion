@@ -12,7 +12,11 @@ Get the portable Windows x64 ZIP from the [0.2.0 preview release](https://github
 
 On supported models, the app provides EQ presets, gaming mode, noise cancellation, transparency, and independent left/right gesture assignments. The **Overview** shows reported left, right and case battery. On devices without an accessible control session, the app can show a single headset battery level if Windows provides one. The shipping app uses real device readings and has no demo mode. Use Xiaomi's mobile app for firmware updates.
 
-Returning earbuds display a brief connection card with battery readings, including while the app is in the tray. The first successful connection of each pair establishes recognition. Closing the window keeps monitoring active in the Windows notification area. Click the tray icon to reopen the window, or right-click and select **Exit** to quit. Low-battery notifications are enabled by default and trigger when a reported, non-charging component reaches 20% or less. Windows notification settings can affect delivery.
+When Windows detects returning earbuds, Buds Companion opens a centered charging case animation and fills in battery readings as they arrive. The first connection of each pair establishes recognition. The popup works from the tray and respects Windows animation settings.
+
+Open **Devices** to search the 30 profiles by name or model number and see an illustration, app capabilities, and pairing steps. Each entry links to Xiaomi support or a product guide. The hardware-tested label distinguishes the Redmi Buds 6 Play from community profiles.
+
+Closing the window keeps monitoring active in the Windows notification area. Click the tray icon to reopen the window, or right-click and select **Exit** to quit. Low-battery notifications are enabled by default and trigger when a reported, non-charging component reaches 20% or less. Windows notification settings can affect delivery.
 
 The portable executable bundles .NET and the Windows App SDK, which are extracted to the user temp directory on first launch. Use or redistribution of the bundled Windows App SDK components requires accepting and following the [Microsoft Windows App SDK Software License Terms](licenses/Windows-App-SDK-License.txt). Preferences are stored in %LOCALAPPDATA%\RedmiBudsCompanion. **Start with Windows** is off by default. Toggling it on registers the current executable location for your Windows account. If you move or replace the executable, toggle startup off and on to update that path.
 

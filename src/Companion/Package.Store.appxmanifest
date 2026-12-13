@@ -4,7 +4,7 @@
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap desktop rescap">
-  <Identity Name="MuhammadziyoSayitjonov.BudsCompanion" Publisher="CN=CCFD0B77-CAD2-4A8E-AD44-6246DC370158" Version="1.0.1.0" />
+  <Identity Name="MuhammadziyoSayitjonov.BudsCompanion" Publisher="CN=CCFD0B77-CAD2-4A8E-AD44-6246DC370158" Version="1.0.2.0" />
   <Properties>
     <DisplayName>Buds Companion</DisplayName>
     <PublisherDisplayName>Muhammadziyo Sayitjonov</PublisherDisplayName>

@@ -51,6 +51,10 @@ public static class Bluetooth
         return [Miui, XiaoAi, Serial];
     }
 
+    /// <summary>Returns connected pairs from the classic Bluetooth cache, or null if unavailable.</summary>
+    public static List<PairedDevice>? ConnectedPairedDevices() =>
+        WindowsDiscovery.Read()?.Where(device => device.Connected).ToList();
+
     /// <summary>Paired classic Bluetooth devices from Windows.</summary>
     public static List<PairedDevice> PairedDevices()
     {

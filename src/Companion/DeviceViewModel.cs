@@ -70,8 +70,11 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
     private int? windowsLevel;
     private bool busy;
     private ulong? lastDevice;
-    private readonly HashSet<ulong> windowsBatteryConnections = new();
-    internal event Action<EarbudConnection>? EarbudsConnected;
+    internal event Action<EarbudConnection>? BatteryRead;
+
+    internal EarbudConnection? CurrentBattery(ulong address) => Connected && lastDevice == address
+        ? new(address, DeviceName, batteries[0], batteries[1], batteries[2])
+        : null;
 
     public event Action<string, string>? LowBattery;
     public bool AlertsEnabled { get; set; } = true;
@@ -215,7 +218,6 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
     {
         var devices = Bluetooth.PairedDevices().Where(device => EarbudProfiles.IsCandidate(device.Name))
             .OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(device => device.Raw).ToArray();
-        windowsBatteryConnections.RemoveWhere(address => !devices.Any(device => device.Raw == address && device.Connected));
         var duplicateNames = devices.GroupBy(device => device.Name, StringComparer.OrdinalIgnoreCase)
             .Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         DeviceOption[] options = [Automatic, .. devices.Select(device => new DeviceOption(device.Raw,
@@ -272,8 +274,6 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
         try
         {
             ShowBattery(info);
-            windowsBatteryConnections.Add(device.Raw);
-            EarbudsConnected?.Invoke(new(device.Raw, DeviceName, info.Left, info.Right, info.Case));
             Changed();
             await ReadSettingsAsync(link);
             while (link.IsOpen && !cancellationToken.IsCancellationRequested)
@@ -320,8 +320,7 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
                 int? value = device is not null ? WindowsBattery.Read(device) : null;
                 if (value is null) break;
                 windowsLevel = value;
-                if (windowsBatteryConnections.Add(initial.Raw))
-                    EarbudsConnected?.Invoke(new(initial.Raw, DeviceName, HeadsetLevel: value));
+                BatteryRead?.Invoke(new(initial.Raw, DeviceName, HeadsetLevel: value));
                 Status = "Connected to Windows";
                 Detail = "Windows battery reading";
                 Compatibility = "Earbud controls are unavailable";
@@ -367,6 +366,8 @@ public sealed class DeviceViewModel(DispatcherQueue dispatcher) : Observable, ID
         batteries[0] = left;
         batteries[1] = right;
         batteries[2] = chargingCase;
+        if (lastDevice is ulong address)
+            BatteryRead?.Invoke(new(address, DeviceName, left, right, chargingCase));
         for (int i = 0; i < batteries.Length; i++)
         {
             if (batteries[i] is not { } battery) continue;

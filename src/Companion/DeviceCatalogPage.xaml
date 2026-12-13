@@ -1,0 +1,56 @@
+<UserControl
+    x:Class="BudsCompanion.DeviceCatalogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BudsCompanion">
+    <StackPanel Spacing="14">
+        <TextBlock Text="Devices" Style="{StaticResource TitleLargeTextBlockStyle}" />
+        <TextBlock Text="Find your earbuds, check which features Buds Companion can use, and learn how to pair them."
+                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBox PlaceholderText="Search by name or model number" TextChanged="SearchChanged"
+                 HorizontalAlignment="Stretch" AutomationProperties.Name="Search by name or model number"/>
+        <TextBlock Text="No models match your search." Visibility="{Binding NoMatches}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+        <ItemsControl ItemsSource="{Binding Models}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                              Margin="0,0,0,8" AutomationProperties.Name="{Binding Name}">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                        CornerRadius="8" Width="96" Height="66">
+                                    <local:EarbudArtwork ModelName="{Binding Name}" Height="66"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Compatibility}" Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Features}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Expander.Header>
+                        <StackPanel Spacing="8" Padding="0,4,0,0">
+                            <TextBlock Text="Pair with Windows" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="{Binding Pairing}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding WindowsPairing}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Battery readings and controls depend on what your firmware reports."
+                                       Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="Bluetooth settings" Click="OpenBluetooth"/>
+                                <HyperlinkButton Content="Xiaomi support" NavigateUri="{Binding Guide}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Device illustrations are approximate." Style="{StaticResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    </StackPanel>
+</UserControl>

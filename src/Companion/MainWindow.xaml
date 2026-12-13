@@ -38,6 +38,7 @@
                 <NavigationViewItem x:Name="OverviewItem" Content="Overview" Icon="Home" Tag="overview"/>
                 <NavigationViewItem Content="Sound" Icon="Audio" Tag="sound"/>
                 <NavigationViewItem Content="Touch controls" Icon="TouchPointer" Tag="touch"/>
+                <NavigationViewItem x:Name="DevicesItem" Content="Devices" Icon="AllApps" Tag="devices"/>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="Settings" Icon="Setting" Tag="settings"/>
@@ -128,6 +129,7 @@
                             </StackPanel>
                         </Border>
                         <HyperlinkButton Click="BluetoothSettingsClicked" Padding="0,6" Content="Open Windows Bluetooth settings"/>
+                        <HyperlinkButton Click="BrowseDevices" Padding="0,6" Content="Browse earbuds and pairing guides"/>
                     </StackPanel>
 
                     <StackPanel x:Name="Sound" Style="{StaticResource PageStack}" Visibility="Collapsed">
@@ -203,6 +205,8 @@
                         <Button Style="{StaticResource AccentButtonStyle}" Content="Apply touch controls"
                                 Click="ApplyGestures" IsEnabled="{Binding GesturesAvailable}"/>
                     </StackPanel>
+
+                    <ContentControl x:Name="Catalog" HorizontalContentAlignment="Stretch" Visibility="Collapsed" />
 
                     <StackPanel x:Name="Settings" Style="{StaticResource PageStack}" Visibility="Collapsed">
                         <TextBlock Text="Settings" Style="{StaticResource TitleLargeTextBlockStyle}" />

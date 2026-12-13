@@ -6,6 +6,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using RedmiBudsSettings.Protocol;
 using Forms = System.Windows.Forms;
 
 namespace BudsCompanion;
@@ -18,6 +19,7 @@ public sealed partial class MainWindow : Window
     private readonly Icon? customIcon;
     private Preferences preferences;
     private readonly ReconnectHistory reconnectHistory;
+    private readonly BluetoothConnections bluetoothConnections;
     private ReconnectPopup? reconnectPopup;
     private bool settingsReady;
     private bool exiting;
@@ -40,7 +42,8 @@ public sealed partial class MainWindow : Window
 
         preferences = DesktopSettings.Load();
         reconnectHistory = new ReconnectHistory(preferences.ReconnectHistory);
-        viewModel.EarbudsConnected += ShowReturningEarbuds;
+        bluetoothConnections = new BluetoothConnections(DispatcherQueue, OnBluetoothConnected);
+        viewModel.BatteryRead += reading => reconnectPopup?.UpdateBattery(reading);
         ThemePicker.SelectedIndex = preferences.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
         SetTheme(preferences.Theme);
         UpdateCaptionButtons();
@@ -78,6 +81,7 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
+            bluetoothConnections.Dispose();
             viewModel.Dispose();
             reconnectPopup?.Close();
             tray.Dispose();
@@ -92,6 +96,8 @@ public sealed partial class MainWindow : Window
     public void Start(bool background)
     {
         if (!background) ShowWindow();
+        PrepareReconnectPopup();
+        bluetoothConnections.Start();
         _ = viewModel.RunAsync();
         _ = InitializeStartupAsync();
 #if BUDS_MSIX_HARDWARE_CHECK
@@ -105,9 +111,17 @@ public sealed partial class MainWindow : Window
         Activate();
     }
 
-    private void ShowReturningEarbuds(EarbudConnection device)
+    private void PrepareReconnectPopup()
     {
-        if (!reconnectHistory.IsReturning(device.Address))
+        if (reconnectPopup is not null) return;
+        reconnectPopup = new ReconnectPopup(ShowWindow);
+        reconnectPopup.Closed += (_, _) => reconnectPopup = null;
+    }
+
+    private async void OnBluetoothConnected(PairedDevice device)
+    {
+        if (!viewModel.Connected) viewModel.Refresh();
+        if (!reconnectHistory.IsReturning(device.Raw))
         {
             Save(preferences with { ReconnectHistory = reconnectHistory.Snapshot() });
             return;
@@ -115,13 +129,13 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            if (reconnectPopup is null)
-            {
-                reconnectPopup = new ReconnectPopup(ShowWindow);
-                reconnectPopup.Closed += (_, _) => reconnectPopup = null;
-            }
-            double scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
-            reconnectPopup.ShowConnection(device, AppWindow.Id, Root.RequestedTheme, scale);
+            PrepareReconnectPopup();
+            var connection = new EarbudConnection(device.Raw, EarbudProfiles.ByName(device.Name)?.Name ?? device.Name);
+            reconnectPopup?.ShowConnection(connection, Root.RequestedTheme);
+            if (viewModel.CurrentBattery(device.Raw) is { } currentReading)
+                reconnectPopup?.UpdateBattery(currentReading);
+            if (await Task.Run(() => WindowsBattery.Read(device)) is int level)
+                reconnectPopup?.UpdateBattery(connection with { HeadsetLevel = level });
         }
         catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
@@ -141,12 +155,16 @@ public sealed partial class MainWindow : Window
         Overview.Visibility = tag == "overview" ? Visibility.Visible : Visibility.Collapsed;
         Sound.Visibility = tag == "sound" ? Visibility.Visible : Visibility.Collapsed;
         Touch.Visibility = tag == "touch" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag == "devices" && Catalog.Content is null) Catalog.Content = new DeviceCatalogPage();
+        Catalog.Visibility = tag == "devices" ? Visibility.Visible : Visibility.Collapsed;
         Settings.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
         FeedbackBar.Visibility = tag is "sound" or "touch" ? Visibility.Visible : Visibility.Collapsed;
         PageScroll.ChangeView(null, 0, null, true);
     }
 
     private void RefreshClicked(object sender, RoutedEventArgs args) => viewModel.Refresh();
+
+    private void BrowseDevices(object sender, RoutedEventArgs args) => Navigation.SelectedItem = DevicesItem;
 
     private async void BluetoothSettingsClicked(object sender, RoutedEventArgs args) =>
         await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth"));
