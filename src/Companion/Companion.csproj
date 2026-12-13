@@ -6,7 +6,7 @@
     <RootNamespace>BudsCompanion</RootNamespace>
     <AssemblyName>RedmiBudsCompanion</AssemblyName>
     <Product>Buds Companion</Product>
-    <Version>0.2.2</Version>
+    <Version>0.2.3</Version>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType Condition="'$(BuildMsix)' != 'true'">None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
@@ -51,6 +51,7 @@
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Artwork/Buds6PlayOpening.png" LogicalName="BudsCompanion.Buds6PlayOpening" />
     <EmbeddedResource Include="AppIcon.ico" LogicalName="BudsCompanion.AppIcon" />
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />

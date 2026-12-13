@@ -12,9 +12,9 @@ Get the portable Windows x64 ZIP from the [0.2.0 preview release](https://github
 
 On supported models, the app provides EQ presets, gaming mode, noise cancellation, transparency, and independent left/right gesture assignments. The **Overview** shows reported left, right and case battery. On devices without an accessible control session, the app can show a single headset battery level if Windows provides one. The shipping app uses real device readings and has no demo mode. Use Xiaomi's mobile app for firmware updates.
 
-When Windows detects returning earbuds, Buds Companion opens a centered charging case animation and fills in battery readings as they arrive. The first connection of each pair establishes recognition. The popup works from the tray and respects Windows animation settings.
+When Windows detects returning earbuds, Buds Companion opens a centered popup and fills in battery readings as they arrive. Redmi Buds 6 Play has a model-specific charging case animation that plays offline. The first connection of each pair establishes recognition. The popup works from the tray and respects Windows animation settings.
 
-Open **Devices** to search the 30 profiles by name or model number and see an illustration, app capabilities, and pairing steps. Each entry links to Xiaomi support or a product guide. The hardware-tested label distinguishes the Redmi Buds 6 Play from community profiles.
+Open **Devices** to search the 30 profiles by name or model number and see product images, app capabilities, and pairing steps. Images load from Xiaomi when you open the catalog. Each entry links to Xiaomi support or a product guide. The hardware-tested label distinguishes the Redmi Buds 6 Play from community profiles.
 
 Closing the window keeps monitoring active in the Windows notification area. Click the tray icon to reopen the window, or right-click and select **Exit** to quit. Low-battery notifications are enabled by default and trigger when a reported, non-charging component reaches 20% or less. Windows notification settings can affect delivery.
 

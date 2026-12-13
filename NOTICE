@@ -28,3 +28,7 @@ cross-referenced with MiBudsClient (GPL v3), TWS-Pods-PC (GPL v3), Xiaomi
 public product documents, and XiaomayEarbudsWin (MIT). See COMPATIBILITY.md
 for the exact sources. No third-party firmware, product images or binaries
 from those reference projects are included.
+
+Product photos in Devices are displayed from Xiaomi's public product pages
+and image servers. The package contains the original Buds Companion animation
+for the Redmi Buds 6 Play, which can be regenerated with tools/RenderBuds6Play.py.

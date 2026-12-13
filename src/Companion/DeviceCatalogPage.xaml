@@ -5,7 +5,7 @@
     xmlns:local="using:BudsCompanion">
     <StackPanel Spacing="14">
         <TextBlock Text="Devices" Style="{StaticResource TitleLargeTextBlockStyle}" />
-        <TextBlock Text="Find your earbuds, check which features Buds Companion can use, and learn how to pair them."
+        <TextBlock Text="Check compatibility and find pairing instructions for your earbuds."
                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBox PlaceholderText="Search by name or model number" TextChanged="SearchChanged"
                  HorizontalAlignment="Stretch" AutomationProperties.Name="Search by name or model number"/>
@@ -17,14 +17,14 @@
                     <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                               Margin="0,0,0,8" AutomationProperties.Name="{Binding Name}">
                         <Expander.Header>
-                            <Grid ColumnSpacing="16">
+                            <Grid ColumnSpacing="16" MinHeight="86">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                        CornerRadius="8" Width="96" Height="66">
-                                    <local:EarbudArtwork ModelName="{Binding Name}" Height="66"/>
+                                <Border Background="{ThemeResource ProductSurfaceBrush}"
+                                        CornerRadius="12" Width="124" Height="80">
+                                    <local:ProductPhoto ModelName="{Binding Name}" Margin="6"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"/>
@@ -50,7 +50,7 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="Device illustrations are approximate." Style="{StaticResource CaptionTextBlockStyle}"
+        <TextBlock Text="Product images from Xiaomi." Style="{StaticResource CaptionTextBlockStyle}"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </UserControl>

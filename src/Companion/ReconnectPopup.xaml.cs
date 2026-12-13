@@ -15,6 +15,7 @@ public sealed partial class ReconnectPopup : Window
 {
     private readonly Action openApp;
     private readonly DispatcherQueueTimer autoHide;
+    private readonly nint hwnd;
     private Storyboard? entrance;
     private ulong? visibleAddress;
     private bool hasComponentBattery;
@@ -34,7 +35,7 @@ public sealed partial class ReconnectPopup : Window
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
 
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
         const int extendedStyle = -20;
         const int noActivate = 0x08000000;
         SetWindowLongPtr(hwnd, extendedStyle, GetWindowLongPtr(hwnd, extendedStyle) | noActivate);
@@ -52,7 +53,6 @@ public sealed partial class ReconnectPopup : Window
     {
         Root.RequestedTheme = theme;
         DeviceTitle.Text = connection.Name;
-        Artwork.ModelName = connection.Name;
         visibleAddress = connection.Address;
         hasComponentBattery = false;
         BatteryStatus.Visibility = Visibility.Visible;
@@ -70,13 +70,16 @@ public sealed partial class ReconnectPopup : Window
         AppWindow.MoveAndResize(new RectInt32(
             workArea.X + (workArea.Width - width) / 2,
             workArea.Y + (workArea.Height - height) / 2, width, height));
+        int diameter = (int)Math.Round(56 * scale);
+        nint region = CreateRoundRectRgn(0, 0, width + 1, height + 1, diameter, diameter);
+        if (region != 0 && SetWindowRgn(hwnd, region, true) == 0) DeleteObject(region);
 
         entrance?.Stop();
         bool animate = new UISettings().AnimationsEnabled;
         Card.Opacity = animate ? 0 : 1;
         Slide.Y = animate ? 12 : 0;
         AppWindow.Show(false);
-        Artwork.OpenCase(animate);
+        Artwork.Play(connection.Name, animate);
         if (animate)
         {
             entrance = new Storyboard();
@@ -147,6 +150,7 @@ public sealed partial class ReconnectPopup : Window
     {
         autoHide.Stop();
         visibleAddress = null;
+        Artwork.Stop();
         AppWindow.Hide();
     }
 
@@ -172,4 +176,14 @@ public sealed partial class ReconnectPopup : Window
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
+
+    [DllImport("gdi32.dll")]
+    private static extern nint CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(nint hwnd, nint region, [MarshalAs(UnmanagedType.Bool)] bool redraw);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DeleteObject(nint handle);
 }
