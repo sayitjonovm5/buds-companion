@@ -16,7 +16,7 @@ Device information is used on your PC during operation. The app stores an instal
 
 Buds Companion has no account system, advertising, or built-in analytics. The app does not upload device information or preferences to the developer or a third-party server, and the project does not sell that information.
 
-Opening the Devices catalog loads product images from Xiaomi's public image servers. Xiaomi receives the normal connection information needed to deliver those images, such as your IP address. The requests contain fixed product-image URLs and carry no information about your paired earbuds or settings. Bluetooth features and the Redmi Buds 6 Play animation work offline.
+The Devices catalog and the returning-device popup load product images from Xiaomi's public image servers. Xiaomi receives the normal connection information needed to deliver the images, such as your IP address and the image URL for the model shown. The requests carry no Bluetooth addresses, battery readings, or settings. Bluetooth features and the bundled Redmi Buds 6 Play animation work offline.
 
 Windows and the Microsoft Store may handle installation, updates, or diagnostics under your Microsoft settings. If you use Windows backup, Windows may include app preferences in your OneDrive backup. This is managed by Windows. See the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
 

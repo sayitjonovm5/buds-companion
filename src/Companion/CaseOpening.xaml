@@ -2,6 +2,7 @@
     x:Class="BudsCompanion.CaseOpening"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:BudsCompanion"
     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
     <Grid>
         <Viewbox x:Name="AnimationView" Stretch="Uniform">
@@ -12,8 +13,8 @@
                 </Image>
             </Canvas>
         </Viewbox>
-        <Image x:Name="ProductImage" Margin="12" Stretch="Uniform" Visibility="Collapsed"/>
-        <FontIcon x:Name="DeviceIcon" Glyph="&#xE7F6;" FontSize="62"
-                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed"/>
+        <local:ProductPhoto x:Name="ProductImage" Margin="16,7">
+            <local:ProductPhoto.RenderTransform><TranslateTransform x:Name="PhotoOffset"/></local:ProductPhoto.RenderTransform>
+        </local:ProductPhoto>
     </Grid>
 </UserControl>

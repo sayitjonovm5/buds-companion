@@ -12,7 +12,7 @@ Get the portable Windows x64 ZIP from the [0.2.0 preview release](https://github
 
 On supported models, the app provides EQ presets, gaming mode, noise cancellation, transparency, and independent left/right gesture assignments. The **Overview** shows reported left, right and case battery. On devices without an accessible control session, the app can show a single headset battery level if Windows provides one. The shipping app uses real device readings and has no demo mode. Use Xiaomi's mobile app for firmware updates.
 
-When Windows detects returning earbuds, Buds Companion opens a centered popup and fills in battery readings as they arrive. Redmi Buds 6 Play has a model-specific charging case animation that plays offline. The first connection of each pair establishes recognition. The popup works from the tray and respects Windows animation settings.
+When Windows detects returning earbuds, Buds Companion opens a centered popup and fills in battery readings as they arrive. It uses the same Xiaomi product renders as the gallery. For Redmi Buds 6 Play, it animates the lid on the official render when that image is ready, and starts with the bundled opening animation if the image still has to load. The first connection of each pair establishes recognition. The popup works from the tray and respects Windows animation settings.
 
 Open **Devices** to search the 30 profiles by name or model number. The gallery loads product renders from Xiaomi. Select a model to see app capabilities, pairing steps, and the link to Xiaomi support or the product guide. The hardware-tested label distinguishes the Redmi Buds 6 Play from community profiles.
 
