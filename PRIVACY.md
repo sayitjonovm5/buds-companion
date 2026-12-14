@@ -1,6 +1,6 @@
 # Buds Companion Privacy Policy
 
-Effective December 13, 2026
+Effective December 14, 2026
 
 This policy covers the Buds Companion Windows desktop app, an independent utility for compatible Bluetooth earbuds.
 
@@ -14,7 +14,7 @@ The app uses this information to show device status, reconnect, and deliver loca
 
 Device information is used on your PC during operation. The app stores an installation-specific derived device identifier locally to recognize returning earbuds and show the connection card. It keeps no saved history of raw Bluetooth addresses, battery readings, or device settings. It saves preferences such as theme and battery alerts in your Windows user profile. If you enable startup at sign-in, Windows stores that preference. Settings applied to the earbuds may remain on the earbuds.
 
-Buds Companion has no account system, advertising, or built-in analytics. The app does not upload device information or preferences to the developer or a third-party server, and the project does not sell that information.
+Buds Companion has no account system, advertising, or built-in analytics. The app makes external requests to load product images, as described below. The project does not sell device information or preferences.
 
 The Devices catalog and the returning-device popup load product images from Xiaomi's public image servers. Xiaomi receives the normal connection information needed to deliver the images, such as your IP address and the image URL for the model shown. The requests carry no Bluetooth addresses, battery readings, or settings. Bluetooth features and the bundled Redmi Buds 6 Play animation work offline.
 

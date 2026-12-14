@@ -44,4 +44,3 @@ public partial class App : Application
         window.Start(background);
     }
 }
-

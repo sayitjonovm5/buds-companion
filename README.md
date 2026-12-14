@@ -4,7 +4,7 @@ A native Windows 11 companion for Xiaomi and Redmi earbuds. The app uses C#, Win
 
 ## Run on Windows 11 x64
 
-Get the portable Windows x64 ZIP from the [0.2.0 preview release](https://github.com/sayitjonovm5/buds-companion/releases/tag/v0.2.0) and extract its contents.
+Get the portable Windows x64 ZIP from the [0.2.5 preview release](https://github.com/sayitjonovm5/buds-companion/releases/tag/v0.2.5) and extract its contents. The release notes describe what's new.
 
 1. Pair your earbuds in Windows **Settings → Bluetooth & devices** and connect them.
 2. Run **RedmiBudsCompanion.exe**. The app detects paired Xiaomi and Redmi earbuds and automatically reconnects. Use the device selector in **Overview** to pick one set, or leave it on **Automatic**.
